@@ -5,7 +5,7 @@ const V = F.V = {};
 F.PRI = [{ v: 3, l: 'High', c: 'var(--p1)', k: 'p1' }, { v: 2, l: 'Medium', c: 'var(--p2)', k: 'p2' }, { v: 1, l: 'Low', c: 'var(--p3)', k: 'p3' }, { v: 0, l: 'None', c: 'var(--mute)', k: '' }];
 F.priOf = v => F.PRI.find(p => p.v === (v || 0)) || F.PRI[3];
 F.fcolor = id => (S.get(id) || {}).color || 'var(--acc)';
-F.evColor = e => e.color || (e.folderId ? F.fcolor(e.folderId) : 'var(--a2)');
+F.evColor = e => e.color || (e.gcal && e.gcal !== 'none' && F.GCal && F.GCal.color(e.gcal)) || (e.folderId ? F.fcolor(e.folderId) : 'var(--a2)');
 F.tColor = t => t.folderId ? F.fcolor(t.folderId) : F.priOf(t.priority).v ? F.priOf(t.priority).c : 'var(--acc)';
 const tagColor = n => (S.tag(n) || {}).color || 'var(--mute)';
 F.tagChip = n => `<span class="chip" style="--c:${esc(tagColor(n))}">#${esc(n)}</span>`;
@@ -534,9 +534,9 @@ F.editEvent = (id, def = {}) => {
     <div class="grid3"><label class="fld">Repeat<select class="inp" id="er">${[['', 'Never'], ['daily', 'Daily'], ['weekdays', 'Weekdays'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['yearly', 'Yearly']].map(([v, l]) => opt(v, l, e.rec ? e.rec.f : '')).join('')}</select></label>
     <label class="fld">Reminder<select class="inp" id="erm">${[['', 'None'], [0, 'At start'], [10, '10 min before'], [30, '30 min before'], [60, '1 hour before'], [1440, '1 day before']].map(([v, l]) => opt(v, l, e.remind ?? '')).join('')}</select></label>
     <label class="fld">Folder<select class="inp" id="ef">${opt('', 'None', e.folderId || '')}${F.folderOptions(e.folderId)}</select></label></div>
-    <label class="fld">Location<input class="inp" id="el" value="${esc(e.location || '')}" placeholder="Room, address or call link"></label>
+    ${F.GCal && F.GCal.cfg().on ? `<div class="grid2">${F.GCal.pickerHtml(e.gcal)}<label class="fld">Location<input class="inp" id="el" value="${esc(e.location || '')}" placeholder="Room, address or call link"></label></div>` : `<label class="fld">Location<input class="inp" id="el" value="${esc(e.location || '')}" placeholder="Room, address or call link"></label>`}
     <label class="fld">Notes<textarea class="inp" id="en" rows="3">${esc(e.notes || '')}</textarea></label>
-    ${e.gid ? `<p class="small muted" style="margin:0">${ic('repeat')} Synced with Google Calendar. Changes here are sent there too.</p>` : ''}
+    ${e.gid ? `<p class="small muted" style="margin:0">${ic('repeat')} Synced with ${esc(F.GCal ? F.GCal.calName(e.gcal) : 'Google Calendar')}${F.GCal && F.GCal.isRo(e.gcal) ? '. This calendar is read-only, so changes stay in Atrium' : '. Changes here are sent there too'}.</p>` : ''}
     <div class="mf">${id ? `<button class="btn dan" id="edel">${ic('trash')} Delete</button><span class="sp"></span>` : ''}<button class="btn" data-x>Cancel</button><button class="btn pri" id="eok">${id ? 'Save' : 'Add event'}</button></div>`);
   let allDay = !!e.allDay, color = e.color || null;
   m.querySelector('#ead').onclick = ev => { allDay = !allDay; ev.currentTarget.classList.toggle('pri', allDay); };
@@ -546,6 +546,8 @@ F.editEvent = (id, def = {}) => {
     const v = s => m.querySelector(s).value;
     const data = { title: v('#et').trim() || 'Untitled event', date: v('#ed') || D.today(), start: v('#es') || '09:00', end: v('#ee') || v('#es') || '10:00', allDay, color, folderId: v('#ef') || null, rec: v('#er') ? { f: v('#er'), n: 1 } : null, remind: v('#erm') === '' ? null : +v('#erm'), location: v('#el'), notes: v('#en') };
     if (D.mins(data.end) < D.mins(data.start)) data.end = data.start;
+    const gc = m.querySelector('#egcal');
+    if (gc && !gc.disabled) { const nv = gc.value, old = e.gcal || (e.gid && F.GCal ? F.GCal.cfg().def : undefined); if (!id) data.gcal = nv; else if (nv !== (old || F.GCal.cfg().def)) { data.gcal = nv; if (e.gid) data.gmove = e.gmove || old; } }
     if (id) S.patch(id, data); else S.create('event', data);
     F.closeLayer();
   };
