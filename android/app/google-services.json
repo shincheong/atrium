@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "283791288245",
+    "project_id": "atrium-f123b",
+    "storage_bucket": "atrium-f123b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:283791288245:android:2854ea73851f40adde5bfc",
+        "android_client_info": {
+          "package_name": "com.atrium.notes"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "283791288245-usqvp209o1994i4guhobg4pm14ibe7jk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCxNyRBu6eghGjz9297YO73hBzuEz7uhNY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "283791288245-usqvp209o1994i4guhobg4pm14ibe7jk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
