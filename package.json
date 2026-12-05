@@ -1,0 +1,28 @@
+{
+  "name": "atrium-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Atrium: notes, tasks, calendar and habits. Android app and web version.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "sync": "node scripts/build.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "7.5.0",
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/filesystem": "^7.1.0",
+    "@capacitor/local-notifications": "^7.0.0",
+    "@capacitor/share": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0",
+    "firebase": "^11.10.0",
+    "html2canvas": "1.4.1",
+    "jspdf": "2.5.1",
+    "jszip": "3.10.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "esbuild": "^0.25.0"
+  }
+}

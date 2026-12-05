@@ -1,0 +1,92 @@
+name: Build Atrium
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-atrium
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the web app
+        run: npm run build
+
+      - name: Copy the web app into Android
+        run: npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Check setup
+        run: |
+          if [ ! -f android/app/google-services.json ]; then echo "::error::android/app/google-services.json is missing. Download it from Firebase and add it."; exit 1; fi
+          if grep -q PASTE www/js/config.js; then echo "::error::www/js/config.js still has PASTE placeholders. Add your Firebase web config."; exit 1; fi
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::Add the KEYSTORE_BASE64 secret (Settings → Secrets and variables → Actions)."; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/atrium.jks"
+          echo "ATRIUM_KEYSTORE=$RUNNER_TEMP/atrium.jks" >> "$GITHUB_ENV"
+
+      - name: Build the APK
+        working-directory: android
+        env:
+          ATRIUM_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk Atrium.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Atrium-apk
+          path: Atrium.apk
+
+      - name: Publish a release with the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" Atrium.apk --title "Atrium 1.0.${{ github.run_number }}" --notes "Open this page on your Android phone and tap Atrium.apk to download and install it." --latest
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  web:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

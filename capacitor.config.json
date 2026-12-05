@@ -1,0 +1,21 @@
+{
+  "appId": "com.atrium.notes",
+  "appName": "Atrium",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#ffffffff",
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_atrium",
+      "iconColor": "#3A5CFF"
+    }
+  }
+}
